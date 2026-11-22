@@ -978,9 +978,9 @@ def send_autodiscover(name, entity_id, entity_type, state_topic = None, device_c
 
     if icon:
         discovery_message["icon"] = icon
-    if min_value:
+    if min_value is not None:
         discovery_message["min"] = min_value
-    if max_value:
+    if max_value is not None:
         discovery_message["max"] = max_value
         
     if len(attributes) > 0:
@@ -1130,7 +1130,7 @@ def on_connect(client, userdata, flags, rc):
         send_autodiscover(
             name="EWT Speed Up", entity_id="ca350_ewtspeedup", entity_type="number",
             command_topic="comfoair/ewtspeedup", unit_of_measurement="%", icon="mdi:fan",
-            device_class="temperature", min_value=0, max_value=99, state_topic="comfoair/ewtspeedup_state"
+            min_value=0, max_value=99, state_topic="comfoair/ewtspeedup_state"
         )
 
         # Fan Control
