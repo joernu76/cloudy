@@ -62,9 +62,12 @@ MQTT_Host=localhost
 MQTT_Topic=sbfspot_{serial}
 MQTT_ItemFormat="{key}": {value}
 MQTT_ItemDelimiter=,
-MQTT_PublisherArgs=-h {host} -t {topic} -m "{{message}}"
+MQTT_PublisherArgs=-r -h {host} -t {topic} -m "{{message}}"
 MQTT_Data=Timestamp,InvStatus,EToday,ETotal,PACTot,PDC1,PDC2,UDC1,UDC2,InvTemperature
 ```
+
+`-r` publishes retained, so Home Assistant gets the last values after a restart
+instead of `unknown` until the next sunrise.
 
 ## Home Assistant MQTT sensors
 See `sbfspot_sensors.yaml` for the sensor configuration.

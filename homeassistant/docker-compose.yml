@@ -6,6 +6,8 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Berlin
+      # Let HA close its ~1 GB recorder DB on stop; s6 would kill it after 3 s.
+      - S6_SERVICES_GRACETIME=100000
     volumes:
       - /var/homeassistant/config:/config
     ports:
@@ -13,6 +15,7 @@ services:
     #devices:
     #  - /path/to/device:/path/to/device #optional
     restart: unless-stopped
+    stop_grace_period: 2m
 
   signal-cli-rest-api:
     image: bbernhard/signal-cli-rest-api:latest
