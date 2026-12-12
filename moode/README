@@ -1,0 +1,88 @@
+# moode: USB power cycle over MQTT
+
+Runs on **moode** (Raspberry Pi 4B, moOde on RPiOS Trixie), not on cloudy.
+
+The Moes IR blaster for the Technics receiver is powered from moode's USB.
+When it hangs, only a power cycle helps. `moode_usb_cycle.sh` listens on the
+MQTT broker on cloudy and switches moode's USB power off and on again when a
+message arrives on `moode/usb/cycle` (the payload is ignored).
+
+- All four USB-A ports of the Pi 4B are ganged: **everything on USB is cycled**.
+  This is fine as long as only the blaster is plugged in; audio uses the
+  headphone jack and Ethernet is not on the USB hub.
+- The USB2 hub `1-1` and the USB3 hub `2` are duals of each other, so both are
+  switched (uhubctl README, section "Raspberry Pi 4B").
+- Requests within 60 s of a cycle are ignored (`MIN_INTERVAL`), so a burst of
+  messages can't keep the blaster off. Off time is 5 s (`OFF_SECONDS`).
+- The broker (`cloudy:1883`) needs no login.
+
+Full background (the hang, HA alert automation): Joplin note
+"cloudy — Technics SA-GX200 via Moes IR blaster (HA remote)".
+
+## Fresh installation
+
+```bash
+sudo apt install uhubctl mosquitto-clients
+```
+
+Check that USB power switching works. The VL805 USB firmware must be at least
+`00137ad`. On boards where `rpi-eeprom-update` reports
+`VL805_FW: Using bootloader EEPROM`, it is part of the bootloader, so a current
+bootloader is enough. `sudo rpi-eeprom-update` shows the version.
+
+Test by hand first; the blaster's LED should go dark and come back:
+
+```bash
+sudo uhubctl -l 2 -a off; sudo uhubctl -l 1-1 -a off
+sudo uhubctl -l 1-1 -a on; sudo uhubctl -l 2 -a on
+```
+
+Install and start the service:
+
+```bash
+sudo cp moode_usb_cycle.sh /usr/local/bin/
+sudo cp moode_usb_cycle.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now moode_usb_cycle
+```
+
+## Test
+
+From any host with `mosquitto-clients`:
+
+```bash
+mosquitto_pub -h cloudy -t moode/usb/cycle -m x
+```
+
+Log on moode:
+
+```bash
+journalctl -u moode_usb_cycle -f
+```
+
+## Settings
+
+Environment variables of the script, set them in the unit with
+`Environment=NAME=value` if needed: `BROKER` (default `cloudy`), `TOPIC`
+(`moode/usb/cycle`), `OFF_SECONDS` (5), `MIN_INTERVAL` (60).
+
+## Home Assistant side
+
+Nothing publishes to `moode/usb/cycle` automatically yet. The automation
+"IR blaster hang alert" (`technics_ir_hang_alert` in
+`/var/homeassistant/config/automations.yaml` on cloudy) only sends a Signal
+message so far. To power-cycle automatically, add to its actions:
+
+```yaml
+  - action: mqtt.publish
+    data:
+      topic: moode/usb/cycle
+      payload: hang
+```
+
+## Uninstall
+
+```bash
+sudo systemctl disable --now moode_usb_cycle
+sudo rm /etc/systemd/system/moode_usb_cycle.service /usr/local/bin/moode_usb_cycle.sh
+```

@@ -16,6 +16,7 @@ Contains
 - letsencrypt
 - zigbee2mqtt
 - homeassistant
+- moode/: USB power-cycle listener for the IR blaster (runs on moode, not here)
 
 TODO
 - integrate smarthome stuff?

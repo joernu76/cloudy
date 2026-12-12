@@ -1,0 +1,13 @@
+[Unit]
+Description=Power-cycle moode's USB ports on MQTT moode/usb/cycle (IR blaster reset)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=root
+ExecStart=/bin/sh /usr/local/bin/moode_usb_cycle.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
