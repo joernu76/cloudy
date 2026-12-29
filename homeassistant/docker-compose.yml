@@ -26,3 +26,13 @@ services:
       - /var/homeassistant/signal:/home/.local/share/signal-cli
       # map "signal-cli-config" folder on host system into docker container. the folder contains the password and cryptographic keys when a new number is registered
     restart: unless-stopped
+
+  # Local text to speech. No published port, like signal-cli-rest-api.
+  # Home Assistant: integration "Wyoming Protocol", host piper, port 10200.
+  piper:
+    image: rhasspy/wyoming-piper:2.5.7
+    container_name: piper
+    command: --voice de_DE-kerstin-medium
+    volumes:
+      - /var/homeassistant/piper:/data # voice, downloaded on first start
+    restart: unless-stopped

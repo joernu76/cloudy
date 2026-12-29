@@ -33,6 +33,7 @@ for c in \
     paperless-broker \
     paperless-db \
     pihole \
+    piper \
     wireguard \
 ; do
     check "container: $c" docker inspect -f '{{.State.Running}}' "$c"

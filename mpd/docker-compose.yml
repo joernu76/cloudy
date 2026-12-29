@@ -1,0 +1,12 @@
+services:
+    mpd:
+        container_name: mpd
+        build: .
+        restart: unless-stopped
+        user: "1000:29"                         # pi, group audio of barry (owns /dev/snd)
+        ports:
+          - 6600:6600
+        devices:
+          - /dev/snd:/dev/snd
+        volumes:
+          - ./mpd.conf:/etc/mpd.conf:ro

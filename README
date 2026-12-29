@@ -17,6 +17,7 @@ Contains
 - zigbee2mqtt
 - homeassistant
 - moode/: USB power-cycle listener for the IR blaster (runs on moode, not here)
+- mpd/: speech output of homeassistant on the speakers (runs on barry, not here)
 
 TODO
 - integrate smarthome stuff?

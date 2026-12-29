@@ -1,0 +1,50 @@
+# mpd: speech output of Home Assistant on barry
+
+Runs on **barry** (Raspberry Pi 4B), not on cloudy. Speakers are on the
+headphone jack.
+
+    HA --text--> piper (cloudy) --audio--> HA --URL--> mpd (barry) --ALSA--> jack
+
+- Everything is local. The internet is only needed for the images and for the
+  one-time download of the voice.
+- Kodi is not affected: it plays on HDMI via PipeWire, mpd uses the jack
+  directly.
+- An announcement replaces whatever mpd is playing.
+- Port 6600 has no password, anybody in the LAN can play something.
+
+## Installation
+
+On cloudy (starts only piper, leaves Home Assistant alone):
+
+    cd ~/cloudy/homeassistant && sudo docker compose up -d piper
+
+On barry:
+
+    cd ~/cloudy/mpd && sudo docker compose up -d --build
+
+In Home Assistant:
+
+1. Settings > System > Network: local URL `http://cloudy:8123`. mpd fetches the
+   audio from there; without it HA may hand out its container address.
+2. Integration "Wyoming Protocol": host `piper`, port 10200
+3. Integration "Music Player Daemon": host `barry`, port 6600
+
+## Test
+
+mpd can reach Home Assistant (run on barry):
+
+    sudo docker exec mpd wget -q -O /dev/null http://cloudy:8123 && echo ok
+
+Then call `tts.speak` in Home Assistant with the piper entity as target and the
+mpd player as `media_player_entity_id`.
+
+## Volume
+
+mpd uses a software mixer and starts at 100 % after every container start, so
+automations should set the volume before they speak. The upper limit is the
+hardware control `PCM`, which WirePlumber manages. Set and show it as pi:
+
+    export XDG_RUNTIME_DIR=/run/user/1000
+    wpctl status                  # id of the sink "Built-in Audio Stereo"
+    wpctl set-volume <id> 0.86    # 0 dB; 1.0 is +4 dB
+    amixer -c Headphones sget PCM
