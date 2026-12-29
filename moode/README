@@ -86,18 +86,3 @@ message so far. To power-cycle automatically, add to its actions:
 sudo systemctl disable --now moode_usb_cycle
 sudo rm /etc/systemd/system/moode_usb_cycle.service /usr/local/bin/moode_usb_cycle.sh
 ```
-
-# moode: monitoring
-
-`../scripts/host_status.py` reports to Home Assistant every 5 min, see the main
-README. There is no checkout on moode, so copy it again after changes:
-
-```bash
-sudo cp host_status.py /usr/local/bin/
-```
-
-Crontab of `pi`:
-
-```
-*/5 * * * * python3 /usr/local/bin/host_status.py
-```

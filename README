@@ -39,7 +39,7 @@ TODO
 
 ## pi crontab: monitoring
 
-# all Pis; on moode the script is in /usr/local/bin/ (no checkout there)
+# cloudy, barry and moode
 */5 *    * * * python3 /home/pi/cloudy/scripts/host_status.py
 
 # barry only: mail if cloudy (and so every Signal alert) is down
@@ -49,8 +49,14 @@ host_status.py sends CPU, RAM, disk, temperature and broken services to
 homeassistant (MQTT discovery). Limits and Signal alerts: automation
 "Host status alert"; graphs: dashboard Overview, view "Rechner".
 
-Disk failures: smartd on cloudy mails through mail.sh, /etc/smartd.conf:
-DEVICESCAN -d removable -n standby -m root -M exec /home/pi/cloudy/scripts/mail.sh
+Disk failures: smartd on cloudy mails through mail.sh, because the packaged
+10mail needs /usr/bin/mail. Executable file /etc/smartmontools/run.d/20mailsh:
+
+#!/bin/bash
+/home/pi/cloudy/scripts/mail.sh "$(cat "$1")"
+
+Test: append "-M test" to the DEVICESCAN line in /etc/smartd.conf, restart
+smartmontools (one mail per disk), then remove it and restart again.
 
 
 ## Further services enabled on system level
