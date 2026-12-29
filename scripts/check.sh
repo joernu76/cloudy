@@ -20,9 +20,23 @@ check() {
     fi
 }
 
+# Status, not Running: Running stays true in a restart loop. The exit code of
+# docker inspect only tells whether the container exists.
+container_ok() {
+    local state
+    state=$(docker inspect -f '{{.State.Status}}{{with .State.Health}} {{.Status}}{{end}}' "$1")
+    [[ $state =~ ^running( healthy| starting)?$ ]]
+}
+
+# dig succeeds on SERVFAIL and NXDOMAIN too, so look for an address.
+dns_ok() {
+    dig +short +timeout=3 @localhost example.com | grep -q '^[0-9]'
+}
+
 # Expected containers
 for c in \
     homeassistant \
+    homeassistant-signal-cli-rest-api-1 \
     influxdb-influxdb \
     nextcloud-collabora \
     nextcloud-mariadb \
@@ -36,7 +50,7 @@ for c in \
     piper \
     wireguard \
 ; do
-    check "container: $c" docker inspect -f '{{.State.Running}}' "$c"
+    check "container: $c" container_ok "$c"
 done
 
 # Systemd services
@@ -47,7 +61,7 @@ check "nextcloud: https"       curl -sfk --max-time 5 https://localhost:1124/sta
 check "homeassistant: http"    curl -sf  --max-time 5 http://localhost:8123/
 check "influxdb: health"       curl -sf  --max-time 5 http://localhost:8086/health
 check "paperless: http"        curl -sf  --max-time 5 http://localhost:8000/
-check "pihole: dns"            dig +short +timeout=3 @localhost example.com
+check "pihole: dns"            dns_ok
 check "pihole: http"           curl -sf  --max-time 5 http://localhost:8090/admin/
 check "mariadb: ping"          docker exec nextcloud-mariadb mariadb-admin ping
 check "postgres: ready"        docker exec paperless-db pg_isready -U paperless
