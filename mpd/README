@@ -20,7 +20,10 @@ On cloudy (starts only piper, leaves Home Assistant alone):
 
 On barry:
 
-    cd ~/cloudy/mpd && sudo docker compose up -d --build
+    cd ~/cloudy/mpd && sudo docker compose up -d
+
+The image is rebuilt on every `up` (cached if nothing changed), so the usual
+pull/down/up also updates mpd. `up` needs internet for that; a reboot does not.
 
 In Home Assistant:
 

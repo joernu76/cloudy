@@ -1,7 +1,10 @@
 services:
     mpd:
         container_name: mpd
-        build: .
+        build:
+            context: .
+            pull: true                          # newer alpine, and with it a newer mpd
+        pull_policy: build                      # rebuild on every up, no --build needed
         restart: unless-stopped
         user: "1000:29"                         # pi, group audio of barry (owns /dev/snd)
         ports:

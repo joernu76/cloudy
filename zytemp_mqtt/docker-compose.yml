@@ -2,6 +2,7 @@ services:
     zytempmqtt:
         container_name: zytempmqtt
         build: .
+        pull_policy: build                    # rebuild on every up, no --build needed
         restart: unless-stopped
         volumes:
           - /dev/bus/usb:/dev/bus/usb          # usbfs tree, so libusb can find 04d9:a052
