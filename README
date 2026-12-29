@@ -37,6 +37,22 @@ TODO
 55  05   * * * docker start -a sbfspot-monthdata
 
 
+## pi crontab: monitoring
+
+# all Pis; on moode the script is in /usr/local/bin/ (no checkout there)
+*/5 *    * * * python3 /home/pi/cloudy/scripts/host_status.py
+
+# barry only: mail if cloudy (and so every Signal alert) is down
+7   *    * * * curl -sf -o /dev/null --max-time 10 --retry 10 --retry-delay 60 --retry-all-errors http://cloudy:8123/ || /home/pi/cloudy/scripts/mail.sh "cloudy: Home Assistant antwortet nicht"
+
+host_status.py sends CPU, RAM, disk, temperature and broken services to
+homeassistant (MQTT discovery). Limits and Signal alerts: automation
+"Host status alert"; graphs: dashboard Overview, view "Rechner".
+
+Disk failures: smartd on cloudy mails through mail.sh, /etc/smartd.conf:
+DEVICESCAN -d removable -n standby -m root -M exec /home/pi/cloudy/scripts/mail.sh
+
+
 ## Further services enabled on system level
 
 - MQTT  (apt install mosquitto mosquitto-clients)
